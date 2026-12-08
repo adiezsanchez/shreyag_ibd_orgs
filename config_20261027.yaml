@@ -33,7 +33,13 @@ markers:
     location: "membrane"
   - name: "DAPI"
     channel: 2
-    location: "nuclei"  
+    location: "nuclei"
+  - name: "BF"
+    channel: 5
+    location: "nuclei"
+  - name: "BF"
+    channel: 5
+    location: "cell"  
 
 # Output directories
 # Results will be saved to: results_folder / experiment_id / {well_id}_per_cell_results.csv
