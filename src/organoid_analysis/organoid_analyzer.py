@@ -111,12 +111,12 @@ class MarkerAnalyzer:
 
     def analyze_markers(
         self,
-        cytoplasm_labels: np.ndarray,
+        cell_labels: np.ndarray,
         nuclei_labels: np.ndarray,
         single_img: np.ndarray,
         markers: list,
     ) -> pd.DataFrame:
-        """Extract statistics for all markers. nuclei_labels should be remapped to cytoplasm IDs."""
+        """Extract statistics for all markers. nuclei_labels should be remapped to cell IDs."""
         props_list = []
         membrane_labels = None
         locations_seen = set()
@@ -129,12 +129,12 @@ class MarkerAnalyzer:
             logger.info(f"Analyzing channel: {marker_name} in {location}...")
 
             if location == "cell":
-                label_image = cytoplasm_labels
+                label_image = cell_labels
             elif location == "nuclei":
                 label_image = nuclei_labels
             elif location == "membrane":
                 if membrane_labels is None:
-                    membrane_labels = cle.reduce_labels_to_label_edges(cytoplasm_labels)
+                    membrane_labels = cle.reduce_labels_to_label_edges(cell_labels)
                     membrane_labels = cle.pull(membrane_labels)
                     membrane_labels = remove_small_objects(
                         membrane_labels, min_size=self.config.minimum_label_size
@@ -200,9 +200,9 @@ class OrganoidSegmenter:
     """Handles organoid segmentation and statistics."""
     
     @staticmethod
-    def segment_organoids(cytoplasm_labels: np.ndarray):
-        """Extract 3D organoid label volume from cytoplasm labels (same Z,Y,X as input)."""
-        return segment_organoids_from_cp_labels(cytoplasm_labels)
+    def segment_organoids(cell_labels: np.ndarray):
+        """Extract 3D organoid label volume from cell labels (same Z,Y,X as input)."""
+        return segment_organoids_from_cp_labels(cell_labels)
     
     @staticmethod
     def merge_stats(nuclei_labels: np.ndarray, 
@@ -286,12 +286,12 @@ class ImageProcessor:
         del cellpose_input
 
         min_size = self.config.minimum_label_size
-        cytoplasm_labels = labels["cell"]
-        cytoplasm_labels = remove_small_objects(cytoplasm_labels, min_size=min_size)
-        cytoplasm_labels = relabel_sequential(cytoplasm_labels)[0]
+        cell_labels = labels["cell"]
+        cell_labels = remove_small_objects(cell_labels, min_size=min_size)
+        cell_labels = relabel_sequential(cell_labels)[0]
         nuclei_labels = labels["nuclei"]
         nuclei_labels = remove_small_objects(nuclei_labels, min_size=min_size)
-        nuclei_labels = remap_labels(nuclei_labels, cytoplasm_labels)
+        nuclei_labels = remap_labels(nuclei_labels, cell_labels)
 
         descriptor_dict = {
             "filename": filename,
@@ -300,7 +300,7 @@ class ImageProcessor:
         }
 
         props_df = self.marker_analyzer.analyze_markers(
-            cytoplasm_labels,
+            cell_labels,
             nuclei_labels,
             single_img,
             self.config.markers,
@@ -313,7 +313,7 @@ class ImageProcessor:
             insertion_position += 1
         
         # Segment organoids
-        organoid_labels = self.organoid_segmenter.segment_organoids(cytoplasm_labels)
+        organoid_labels = self.organoid_segmenter.segment_organoids(cell_labels)
         
         # Merge organoid stats
         final_df = self.organoid_segmenter.merge_stats(nuclei_labels, organoid_labels, props_df)

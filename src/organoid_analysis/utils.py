@@ -98,12 +98,12 @@ def simulate_cytoplasm(nuclei_labels, dilation_radius=2, erosion_radius=0):
 
     return cytoplasm
 
-def segment_organoids_from_cp_labels(cytoplasm_labels):
+def segment_organoids_from_cp_labels(cell_labels):
     
-    """Segment whole organoids from input image using individual Cellpose cytoplasm labels as starting point"""
+    """Segment whole organoids from input image using individual Cellpose cell labels as starting point"""
 
     # Maximum projection across z-axis to flatten 3D labels into 2D space
-    mip_labels = np.max(cytoplasm_labels, axis=0)
+    mip_labels = np.max(cell_labels, axis=0)
 
     # Merge touching labels to establish first organoid entities
     merged_mip = cle.merge_touching_labels(mip_labels)
@@ -120,7 +120,7 @@ def segment_organoids_from_cp_labels(cytoplasm_labels):
     organoid_labels = relabel_sequential(org_labels)[0]
 
     # Make organoid labels 3D (extend across z-axis)
-    organoid_labels = np.broadcast_to(organoid_labels, cytoplasm_labels.shape)
+    organoid_labels = np.broadcast_to(organoid_labels, cell_labels.shape)
 
     return organoid_labels
 
