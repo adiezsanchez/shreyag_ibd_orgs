@@ -15,6 +15,7 @@ from .utils import (
     segment_organoids_from_cp_labels,
     extract_organoid_stats_and_merge,
     remap_labels,
+    keep_cells_with_nuclei,
     build_location_labels,
     MORPHOLOGY_LOCATIONS,
     INTENSITY_REGIONPROPS_PROPERTIES,
@@ -297,6 +298,7 @@ class ImageProcessor:
         nuclei_labels = labels["nuclei"]
         nuclei_labels = remove_small_objects(nuclei_labels, min_size=min_size)
         nuclei_labels = remap_labels(nuclei_labels, cell_labels)
+        cell_labels, nuclei_labels = keep_cells_with_nuclei(cell_labels, nuclei_labels)
 
         descriptor_dict = {
             "filename": filename,

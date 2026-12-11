@@ -230,6 +230,30 @@ def remap_labels(nuclei_labels, cell_labels):
 
     return out
 
+def keep_cells_with_nuclei(cell_labels, nuclei_labels):
+
+    """Keep label IDs present in both images.
+
+    Call after remap_labels, when nuclei IDs match cell IDs.
+    Cells with no remaining nucleus, and nuclei with no cell, are set to 0.
+    Returns copies. Surviving IDs are unchanged.
+    """
+
+    max_id = int(max(cell_labels.max(), nuclei_labels.max(), 0))
+    in_cell = np.zeros(max_id + 1, dtype=bool)
+    in_nuclei = np.zeros(max_id + 1, dtype=bool)
+    in_cell[np.unique(cell_labels)] = True
+    in_nuclei[np.unique(nuclei_labels)] = True
+    in_cell[0] = False
+    keep = in_cell & in_nuclei
+
+    cell_out = cell_labels.copy()
+    nuclei_out = nuclei_labels.copy()
+    cell_out[~keep[cell_out]] = 0
+    nuclei_out[~keep[nuclei_out]] = 0
+
+    return cell_out, nuclei_out
+
 def map_small_to_big(labels_small, labels_big):
 
     """Map each cell label to each corresponding organoid"""
