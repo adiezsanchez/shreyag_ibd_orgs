@@ -5,9 +5,8 @@
 # Each marker is a dictionary with:
 #   - name: Marker name (for output column naming)
 #   - channel: Channel index (0-indexed) in the image
-#   - location: cell, nuclei, membrane, cytoplasm, or sim_cytoplasm
+#   - location: cell, nuclei, membrane, or cytoplasm
 #       cytoplasm: cell interior with nucleus and membrane voxels removed
-#       sim_cytoplasm: ring from dilating nuclei (defaults: dilation 1, erosion 0)
 markers:
   - name: "Occludin_RFP"
     channel: 0
@@ -53,12 +52,8 @@ slicing_factor_xy: null
 
 # Minimum label size (voxels); smaller objects are removed from cell and nuclei labels only
 # Avoids wrong morphological feature extraction and ValueErrors (BP notebook default: 250)
-# Membrane, cytoplasm, and sim_cytoplasm are not size-filtered; they are measured for intensity only
+# Membrane and cytoplasm are not size-filtered; they are measured for intensity only
 minimum_label_size: 250
-
-# Optional sim_cytoplasm radii. Leave unset to keep the defaults (dilation 1, erosion 0).
-# sim_cytoplasm_dilation_radius: 1
-# sim_cytoplasm_erosion_radius: 0
 
 # Cellpose segmentation parameters
 cellpose_params:

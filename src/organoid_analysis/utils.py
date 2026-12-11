@@ -77,27 +77,6 @@ def extract_scaling_metadata(filepath):
 
     return pixel_size_x, pixel_size_y, voxel_size_z
 
-def simulate_cytoplasm(nuclei_labels, dilation_radius=1, erosion_radius=0):
-
-    if erosion_radius >= 1:
-
-        # Erode nuclei_labels to maintain a closed cytoplasmic region when labels are touching (if needed)
-        eroded_nuclei_labels = cle.erode_labels(nuclei_labels, radius=erosion_radius)
-        eroded_nuclei_labels = cle.pull(eroded_nuclei_labels)
-        nuclei_labels = eroded_nuclei_labels
-
-    # Dilate nuclei labels to simulate the surrounding cytoplasm
-    cyto_nuclei_labels = cle.dilate_labels(nuclei_labels, radius=dilation_radius)
-    cytoplasm = cle.pull(cyto_nuclei_labels)
-
-    # Create a binary mask of the nuclei
-    nuclei_mask = nuclei_labels > 0
-
-    # Set the corresponding values in the cyto_nuclei_labels array to zero
-    cytoplasm[nuclei_mask] = 0
-
-    return cytoplasm
-
 def derive_cytoplasm(cell_labels, nuclei_labels, membrane_labels):
 
     """Cell interior excluding nucleus and membrane.
@@ -112,7 +91,7 @@ def derive_cytoplasm(cell_labels, nuclei_labels, membrane_labels):
 
     return cytoplasm
 
-VALID_LOCATIONS = ("cell", "nuclei", "membrane", "cytoplasm", "sim_cytoplasm")
+VALID_LOCATIONS = ("cell", "nuclei", "membrane", "cytoplasm")
 MORPHOLOGY_LOCATIONS = ("cell", "nuclei")
 
 # Intensity-only compartments. area is the voxel count used for sum intensity.
@@ -129,17 +108,14 @@ def build_location_labels(
     cell_labels,
     nuclei_labels,
     needed_locations,
-    dilation_radius=1,
-    erosion_radius=0,
     membrane_labels=None,
-    sim_cytoplasm_labels=None,
     cytoplasm_labels=None,
 ):
 
     """Label images for the compartments requested by markers.
 
     cell and nuclei point at the arrays already in memory.
-    Membrane, sim_cytoplasm, and cytoplasm are allocated only when needed.
+    Membrane and cytoplasm are allocated only when needed.
     Passed-in arrays are reused. Derived volumes are not size-filtered and
     are not relabeled, so IDs stay aligned with cell and nuclei labels.
     Membrane is included whenever it was built, including as a cytoplasm input.
@@ -161,15 +137,6 @@ def build_location_labels(
             membrane_labels = cle.reduce_labels_to_label_edges(cell_labels)
             membrane_labels = cle.pull(membrane_labels)
         label_images["membrane"] = membrane_labels
-
-    if "sim_cytoplasm" in needed:
-        if sim_cytoplasm_labels is None:
-            sim_cytoplasm_labels = simulate_cytoplasm(
-                nuclei_labels,
-                dilation_radius=dilation_radius,
-                erosion_radius=erosion_radius,
-            )
-        label_images["sim_cytoplasm"] = sim_cytoplasm_labels
 
     if "cytoplasm" in needed:
         if cytoplasm_labels is None:

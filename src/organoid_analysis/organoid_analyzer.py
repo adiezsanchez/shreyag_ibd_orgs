@@ -128,8 +128,6 @@ class MarkerAnalyzer:
             cell_labels,
             nuclei_labels,
             needed,
-            dilation_radius=self.config.sim_cytoplasm_dilation_radius,
-            erosion_radius=self.config.sim_cytoplasm_erosion_radius,
         )
 
         for marker in markers:

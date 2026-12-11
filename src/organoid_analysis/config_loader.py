@@ -22,8 +22,6 @@ class AnalysisConfig:
     check_gpu: bool = True
     enable_logger_setup: bool = False
     minimum_label_size: int = 250
-    sim_cytoplasm_dilation_radius: int = 1
-    sim_cytoplasm_erosion_radius: int = 0
 
     def validate(self):
         """Validate configuration parameters."""
@@ -34,10 +32,10 @@ class AnalysisConfig:
             if not all(key in marker for key in ['name', 'channel', 'location']):
                 raise ValueError(f"Marker {marker} must have 'name', 'channel', and 'location' keys")
             
-            if marker['location'] not in ['cell', 'membrane', 'nuclei', 'cytoplasm', 'sim_cytoplasm']:
+            if marker['location'] not in ['cell', 'membrane', 'nuclei', 'cytoplasm']:
                 raise ValueError(
-                    "Marker location must be 'cell', 'membrane', 'nuclei', 'cytoplasm', "
-                    f"or 'sim_cytoplasm', got {marker['location']}"
+                    "Marker location must be 'cell', 'membrane', 'nuclei', "
+                    f"or 'cytoplasm', got {marker['location']}"
                 )
         
         if self.slicing_factor_xy is not None and self.slicing_factor_xy < 1:
@@ -45,12 +43,6 @@ class AnalysisConfig:
 
         if self.minimum_label_size < 1:
             raise ValueError("minimum_label_size must be >= 1")
-
-        if self.sim_cytoplasm_dilation_radius < 0:
-            raise ValueError("sim_cytoplasm_dilation_radius must be >= 0")
-
-        if self.sim_cytoplasm_erosion_radius < 0:
-            raise ValueError("sim_cytoplasm_erosion_radius must be >= 0")
 
 
 class ConfigLoader:
@@ -134,7 +126,7 @@ class ConfigLoader:
             nargs=3,
             metavar=('NAME', 'CHANNEL', 'LOCATION'),
             help='Marker specification: name channel location '
-                 '(location: cell, nuclei, membrane, cytoplasm, or sim_cytoplasm; '
+                 '(location: cell, nuclei, membrane, or cytoplasm; '
                  'can be used multiple times)'
         )
         
