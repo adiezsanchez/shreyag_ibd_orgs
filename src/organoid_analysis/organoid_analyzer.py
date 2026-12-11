@@ -194,9 +194,11 @@ class MarkerAnalyzer:
 
         if not props_list:
             raise ValueError("No markers to analyze")
+        # A cell with no voxels in one compartment (empty cytoplasm) keeps its row.
+        # Missing measurements stay NaN instead of dropping the cell from every column.
         props_df = props_list[0]
         for df in props_list[1:]:
-            props_df = props_df.merge(df, on="label")
+            props_df = props_df.merge(df, on="label", how="outer")
         return props_df
 
 
