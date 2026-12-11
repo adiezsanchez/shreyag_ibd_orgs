@@ -77,7 +77,7 @@ def extract_scaling_metadata(filepath):
 
     return pixel_size_x, pixel_size_y, voxel_size_z
 
-def simulate_cytoplasm(nuclei_labels, dilation_radius=2, erosion_radius=0):
+def simulate_cytoplasm(nuclei_labels, dilation_radius=1, erosion_radius=0):
 
     if erosion_radius >= 1:
 
@@ -95,6 +95,20 @@ def simulate_cytoplasm(nuclei_labels, dilation_radius=2, erosion_radius=0):
 
     # Set the corresponding values in the cyto_nuclei_labels array to zero
     cytoplasm[nuclei_mask] = 0
+
+    return cytoplasm
+
+def derive_cytoplasm(cell_labels, nuclei_labels, membrane_labels):
+
+    """Cell interior excluding nucleus and membrane.
+
+    Label IDs of remaining voxels stay aligned with cell_labels.
+    Allocates one output volume; each exclusion mask is a temporary boolean.
+    """
+
+    cytoplasm = cell_labels.copy()
+    cytoplasm[nuclei_labels != 0] = 0
+    cytoplasm[membrane_labels != 0] = 0
 
     return cytoplasm
 
