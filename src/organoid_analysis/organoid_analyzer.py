@@ -5,7 +5,6 @@ import logging
 import pandas as pd
 import numpy as np
 from cellpose import models, core, io
-import pyclesperanto_prototype as cle
 from skimage.measure import regionprops_table
 from skimage.morphology import remove_small_objects
 from skimage.segmentation import relabel_sequential
@@ -16,6 +15,7 @@ from .utils import (
     segment_organoids_from_cp_labels,
     extract_organoid_stats_and_merge,
     remap_labels,
+    build_location_labels,
 )
 from .config_loader import AnalysisConfig
 
@@ -118,8 +118,17 @@ class MarkerAnalyzer:
     ) -> pd.DataFrame:
         """Extract statistics for all markers. nuclei_labels should be remapped to cell IDs."""
         props_list = []
-        membrane_labels = None
         locations_seen = set()
+
+        needed = {marker["location"] for marker in markers}
+        label_images = build_location_labels(
+            cell_labels,
+            nuclei_labels,
+            needed,
+            self.config.minimum_label_size,
+            dilation_radius=self.config.sim_cytoplasm_dilation_radius,
+            erosion_radius=self.config.sim_cytoplasm_erosion_radius,
+        )
 
         for marker in markers:
             marker_name = marker["name"]
@@ -128,20 +137,9 @@ class MarkerAnalyzer:
 
             logger.info(f"Analyzing channel: {marker_name} in {location}...")
 
-            if location == "cell":
-                label_image = cell_labels
-            elif location == "nuclei":
-                label_image = nuclei_labels
-            elif location == "membrane":
-                if membrane_labels is None:
-                    membrane_labels = cle.reduce_labels_to_label_edges(cell_labels)
-                    membrane_labels = cle.pull(membrane_labels)
-                    membrane_labels = remove_small_objects(
-                        membrane_labels, min_size=self.config.minimum_label_size
-                    )
-                label_image = membrane_labels
-            else:
+            if location not in label_images:
                 raise ValueError(f"Unknown location: {location}")
+            label_image = label_images[location]
 
             props = regionprops_table(
                 label_image=label_image,

@@ -112,6 +112,73 @@ def derive_cytoplasm(cell_labels, nuclei_labels, membrane_labels):
 
     return cytoplasm
 
+VALID_LOCATIONS = ("cell", "nuclei", "membrane", "cytoplasm", "sim_cytoplasm")
+
+def build_location_labels(
+    cell_labels,
+    nuclei_labels,
+    needed_locations,
+    minimum_label_size,
+    dilation_radius=1,
+    erosion_radius=0,
+    membrane_labels=None,
+    sim_cytoplasm_labels=None,
+    cytoplasm_labels=None,
+):
+
+    """Label images for the compartments requested by markers.
+
+    cell and nuclei point at the arrays already in memory.
+    Membrane, sim_cytoplasm, and cytoplasm are allocated only when needed.
+    Passed-in arrays are reused. Derived volumes are filtered with
+    remove_small_objects and are not relabeled, so IDs stay aligned.
+    Membrane is included whenever it was built, including as a cytoplasm input.
+    """
+
+    needed = set(needed_locations)
+    unknown = needed - set(VALID_LOCATIONS)
+    if unknown:
+        unknown_name = sorted(unknown)[0]
+        raise ValueError(f"Unknown location: {unknown_name}")
+
+    label_images = {
+        "cell": cell_labels,
+        "nuclei": nuclei_labels,
+    }
+
+    if "membrane" in needed or "cytoplasm" in needed:
+        if membrane_labels is None:
+            membrane_labels = cle.reduce_labels_to_label_edges(cell_labels)
+            membrane_labels = cle.pull(membrane_labels)
+            membrane_labels = remove_small_objects(
+                membrane_labels, min_size=minimum_label_size
+            )
+        label_images["membrane"] = membrane_labels
+
+    if "sim_cytoplasm" in needed:
+        if sim_cytoplasm_labels is None:
+            sim_cytoplasm_labels = simulate_cytoplasm(
+                nuclei_labels,
+                dilation_radius=dilation_radius,
+                erosion_radius=erosion_radius,
+            )
+            sim_cytoplasm_labels = remove_small_objects(
+                sim_cytoplasm_labels, min_size=minimum_label_size
+            )
+        label_images["sim_cytoplasm"] = sim_cytoplasm_labels
+
+    if "cytoplasm" in needed:
+        if cytoplasm_labels is None:
+            cytoplasm_labels = derive_cytoplasm(
+                cell_labels, nuclei_labels, membrane_labels
+            )
+            cytoplasm_labels = remove_small_objects(
+                cytoplasm_labels, min_size=minimum_label_size
+            )
+        label_images["cytoplasm"] = cytoplasm_labels
+
+    return label_images
+
 def segment_organoids_from_cp_labels(cell_labels):
     
     """Segment whole organoids from input image using individual Cellpose cell labels as starting point"""
