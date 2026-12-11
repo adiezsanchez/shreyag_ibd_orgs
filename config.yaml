@@ -45,8 +45,9 @@ cellpose_nuclei_labels: "cellpose_nuclei_labels"
 # This reduces processing time but may affect accuracy
 slicing_factor_xy: null
 
-# Minimum label size (voxels); smaller objects are removed from cell, nuclei, membrane, cytoplasm, and sim_cytoplasm labels
+# Minimum label size (voxels); smaller objects are removed from cell and nuclei labels only
 # Avoids wrong morphological feature extraction and ValueErrors (BP notebook default: 250)
+# Membrane, cytoplasm, and sim_cytoplasm are not size-filtered; they are measured for intensity only
 minimum_label_size: 250
 
 # Optional sim_cytoplasm radii. Leave unset to keep the defaults (dilation 1, erosion 0).

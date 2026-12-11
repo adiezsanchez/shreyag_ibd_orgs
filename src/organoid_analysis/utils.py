@@ -113,12 +113,22 @@ def derive_cytoplasm(cell_labels, nuclei_labels, membrane_labels):
     return cytoplasm
 
 VALID_LOCATIONS = ("cell", "nuclei", "membrane", "cytoplasm", "sim_cytoplasm")
+MORPHOLOGY_LOCATIONS = ("cell", "nuclei")
+
+# Intensity-only compartments. area is the voxel count used for sum intensity.
+INTENSITY_REGIONPROPS_PROPERTIES = [
+    "label",
+    "area",
+    "intensity_mean",
+    "intensity_min",
+    "intensity_max",
+    "intensity_std",
+]
 
 def build_location_labels(
     cell_labels,
     nuclei_labels,
     needed_locations,
-    minimum_label_size,
     dilation_radius=1,
     erosion_radius=0,
     membrane_labels=None,
@@ -130,8 +140,8 @@ def build_location_labels(
 
     cell and nuclei point at the arrays already in memory.
     Membrane, sim_cytoplasm, and cytoplasm are allocated only when needed.
-    Passed-in arrays are reused. Derived volumes are filtered with
-    remove_small_objects and are not relabeled, so IDs stay aligned.
+    Passed-in arrays are reused. Derived volumes are not size-filtered and
+    are not relabeled, so IDs stay aligned with cell and nuclei labels.
     Membrane is included whenever it was built, including as a cytoplasm input.
     """
 
@@ -150,9 +160,6 @@ def build_location_labels(
         if membrane_labels is None:
             membrane_labels = cle.reduce_labels_to_label_edges(cell_labels)
             membrane_labels = cle.pull(membrane_labels)
-            membrane_labels = remove_small_objects(
-                membrane_labels, min_size=minimum_label_size
-            )
         label_images["membrane"] = membrane_labels
 
     if "sim_cytoplasm" in needed:
@@ -162,18 +169,12 @@ def build_location_labels(
                 dilation_radius=dilation_radius,
                 erosion_radius=erosion_radius,
             )
-            sim_cytoplasm_labels = remove_small_objects(
-                sim_cytoplasm_labels, min_size=minimum_label_size
-            )
         label_images["sim_cytoplasm"] = sim_cytoplasm_labels
 
     if "cytoplasm" in needed:
         if cytoplasm_labels is None:
             cytoplasm_labels = derive_cytoplasm(
                 cell_labels, nuclei_labels, membrane_labels
-            )
-            cytoplasm_labels = remove_small_objects(
-                cytoplasm_labels, min_size=minimum_label_size
             )
         label_images["cytoplasm"] = cytoplasm_labels
 

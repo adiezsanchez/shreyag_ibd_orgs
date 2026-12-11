@@ -16,6 +16,8 @@ from .utils import (
     extract_organoid_stats_and_merge,
     remap_labels,
     build_location_labels,
+    MORPHOLOGY_LOCATIONS,
+    INTENSITY_REGIONPROPS_PROPERTIES,
 )
 from .config_loader import AnalysisConfig
 
@@ -125,7 +127,6 @@ class MarkerAnalyzer:
             cell_labels,
             nuclei_labels,
             needed,
-            self.config.minimum_label_size,
             dilation_radius=self.config.sim_cytoplasm_dilation_radius,
             erosion_radius=self.config.sim_cytoplasm_erosion_radius,
         )
@@ -141,17 +142,23 @@ class MarkerAnalyzer:
                 raise ValueError(f"Unknown location: {location}")
             label_image = label_images[location]
 
+            # Morphology only for cell and nuclei. Other compartments are intensity plus area.
+            if location in MORPHOLOGY_LOCATIONS:
+                properties = REGIONPROPS_PROPERTIES
+            else:
+                properties = INTENSITY_REGIONPROPS_PROPERTIES
+
             props = regionprops_table(
                 label_image=label_image,
                 intensity_image=single_img[ch_nr],
-                properties=REGIONPROPS_PROPERTIES,
+                properties=properties,
             )
             props_df = pd.DataFrame(props)
 
             # Rename columns (same as BP: label unchanged; area -> location_area; intensity_* -> prefix_suffix_int; else -> location_prop)
             prefix = f"{location}_{marker_name}"
             rename_map = {"label": "label"}
-            for prop in REGIONPROPS_PROPERTIES:
+            for prop in properties:
                 if prop == "label":
                     continue
                 elif prop == "area":
