@@ -11,9 +11,18 @@ markers:
   - name: "Ki67_RFP"
     channel: 0
     location: "nuclei"
+  - name: "Ki67_RFP"
+    channel: 0
+    location: "cytoplasm"
+  - name: "Ki67_RFP"
+    channel: 0
+    location: "membrane"
   - name: "Claudin-2_FITC"
     channel: 1
     location: "membrane"
+  - name: "Claudin-2_FITC"
+    channel: 1
+    location: "cytoplasm"
   - name: "Claudin-2_FITC"
     channel: 1
     location: "cell"
@@ -32,9 +41,18 @@ markers:
   - name: "CK20_AF750"
     channel: 4
     location: "membrane"
+  - name: "CK20_AF750"
+    channel: 4
+    location: "cytoplasm"
   - name: "DAPI"
     channel: 2
     location: "nuclei"
+  - name: "DAPI"
+    channel: 2
+    location: "membrane"
+  - name: "DAPI"
+    channel: 2
+    location: "cytoplasm"
   - name: "BF"
     channel: 5
     location: "nuclei"
@@ -44,7 +62,7 @@ markers:
 
 # Output directories
 # Results will be saved to: results_folder / experiment_id / {well_id}_per_cell_results.csv
-results_folder: "results_csv"
+results_folder: "results_csv/Panel 2"
 
 # Cellpose label cache directories (created under image directory if relative)
 # Two directories for cell (cytoplasm) and nuclei labels; same layout as BP notebook
